@@ -138,7 +138,7 @@ a{color:var(--plum)}
    <div class="form">
     <div class="q">
      <div class="lab"><label for="age">今の年齢（女性）</label></div>
-     <div class="ans"><p>43歳になる前に治療計画を作れば、保険が使えます。</p><input id="age" type="number" inputmode="numeric" min="18" max="60" placeholder="例：38"><span class="unit">歳</span></div>
+     <div class="ans"><p>43歳の誕生日を迎える前に治療計画書を作っていれば、その計画にもとづく1周期分は保険が使えます。</p><input id="age" type="number" inputmode="numeric" min="18" max="60" placeholder="例：38"><span class="unit">歳</span></div>
     </div>
     <div class="q" role="group" aria-labelledby="saL">
      <div class="lab" id="saL">保険で体外受精を始めたときの年齢</div>
@@ -233,11 +233,11 @@ const drawStgs=()=>{$("stgs").innerHTML=[["-1","すべて","ぜんぶを順番�
 const drawList=()=>{let h="";ST.forEach((s,si)=>{if(stage>=0&&stage!==si)return;h+=`<h3 class="stage">${s[0]} ${s[1]}<small>${s[2]}</small></h3>`+D.map((d,i)=>[d,i]).filter(([d])=>d[0]===si).map(([d,i])=>{const on=sel.has(i);return `<button class="opt" type="button" data-p="${i}" aria-pressed="${on}"><span class="box">${on?"✓":""}</span><span class="t">${esc(d[1])}<small>${esc(d[4])}</small></span></button>`}).join("")});$("list").innerHTML=h};
 const drawForm=()=>{$("startAge").innerHTML=SA.map(([v,t])=>`<button type="button" data-a="${v}" aria-pressed="${f.start===v}">${t}</button>`).join("");$("age").value=f.age;$("used").value=f.used};
 const calc=()=>{const age=f.age===""?null:+f.age,used=f.used===""?null:+f.used;let cap=null,start=f.start;if(start==="new"&&age!=null)start=age<40?"u40":age<43?"u43":"o43";if(start==="u40")cap=6;else if(start==="u43")cap=3;const L=[];let big="",warn=false;
-if(start==="o43"||(f.start==="new"&&age!=null&&age>=43)){warn=true;big="保険の対象外になります";L.push("治療計画を作る日に43歳以上だと、体外受精・顕微授精は保険が使えません。自費での治療や、自治体の助成について、主治医と相談してみてください。");L.push("42歳で始めた治療の途中で43歳になった場合は、その1回の治療は保険で続けられます。")}
+if(start==="o43"||(f.start==="new"&&age!=null&&age>=43)){warn=true;big="保険の対象外になります";L.push("治療計画を作る日に43歳以上だと、体外受精・顕微授精は保険が使えません。自費での治療や、自治体の助成について、主治医と相談してみてください。");L.push("43歳の誕生日を迎える前に治療計画書を作っていた場合は、その計画にもとづく1周期分は、採卵やお薬などが誕生日のあとになっても保険が使えます。")}
 else if(cap!=null){const left=used==null?null:Math.max(0,cap-used);if(left==null){big=`胚移植 ${cap}回まで保険が使えます`;L.push("これまでの回数を入れると、残りの回数が出ます。")}else if(left===0){warn=true;big="保険の回数を使い切っています";L.push(`今のお子さんのための保険の胚移植は、${cap}回までです。出産（または妊娠12週以降の死産）のあと、次のお子さんの治療を始めるときは数え直しになります。`)}else{big=`あと ${left}回、保険で胚移植できます`;L.push(`今のお子さんのための上限は${cap}回で、これまで${used}回なので、残りは${left}回です。`)}
 if(cap===6&&age!=null&&age>=40)L.push("始めたときに40歳未満なら、途中で40歳を過ぎても上限は6回のままです。");}
 else{big="年齢を入れると、回数が分かります";L.push("保険で体外受精を始めたときの年齢を選ぶと、保険が使える胚移植の回数が出ます。")}
-if(age!=null&&age<43&&!warn){const y=43-age;L.push(y<=1?"43歳の誕生日が近づいています。新しく治療計画を作るときは、43歳になる前に作ると保険が使えます。日にちは主治医と確かめてください。":`43歳になる前（あと約${y}年）に治療計画を作れば、保険が使えます。`)}
+if(age!=null&&age<43&&!warn){const y=43-age;L.push(y<=1?"43歳の誕生日が近づいています。誕生日を迎える前に治療計画書を作っていれば、その計画にもとづく1周期分は保険が使えます。採卵やお薬などが誕生日のあとになっても大丈夫です。日にちは主治医と確かめてください。":`43歳の誕生日を迎える前（あと約${y}年）に治療計画書を作っていれば、その計画にもとづく1周期分は保険が使えます。採卵やお薬などが誕生日のあとになっても大丈夫です。`)}
 L.push("採卵は回数に数えません。数えるのは胚移植の回数です。年齢は、初めての胚移植に向けて治療計画を作った日で数えます。");
 return `<div class="calc${warn?" warn":""}"><div class="big">${esc(big)}</div><ul>${L.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`};
 const drawRes=()=>{const arr=[...sel].sort((a,b)=>a-b);const c={ok:0,cond:0,adv:0,self:0};arr.forEach(i=>c[D[i][2]]++);$("rcount").textContent=`選んだ ${arr.length}つの結果です。`;$("calc").innerHTML=hasArt()?calc():"";$("sum").innerHTML=Object.keys(K).map(k=>`<div style="background:var(${K[k][3]});color:var(${K[k][2]});border-color:var(${K[k][3]})"><b>${c[k]}</b><span>${K[k][0]}</span></div>`).join("");const N=[];if(c.adv+c.self===0)N.push("選んだものは、すべて保険が使えます。窓口の負担は原則3割で、高額療養費の対象です。");if(c.adv)N.push("先進医療の技術料は自費で、高額療養費の対象外です。同じ月の保険の部分は対象です。受けられるのは届け出た病院だけです。");if(c.self)N.push("自費のものは高額療養費の対象外です。先進医療以外の自費の検査や治療を保険の治療の流れに混ぜると、その一連の治療が全額自費になることがあります。");$("notes").innerHTML=N.map(t=>`<li>${esc(t)}</li>`).join("");$("res").innerHTML=arr.map(i=>{const d=D[i],k=K[d[2]];const ko=d[3]?"対象":(d[2]==="adv"?"対象外（同じ月の保険の部分は対象）":"対象外");const src=d[7].map(([l,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join("・");return `<article class="res"><h3>${esc(d[1])}<span class="tag ${k[1]}">${k[0]}</span></h3><dl><dt>どんなもの</dt><dd>${esc(d[4])}</dd><dt>高額療養費</dt><dd>${ko}</dd>${d[5]?`<dt>制限・条件</dt><dd>${esc(d[5])}</dd>`:""}${d[6]?`<dt>メモ</dt><dd>${esc(d[6])}</dd>`:""}<dt>出どころ</dt><dd>${src}</dd></dl></article>`}).join("")};
